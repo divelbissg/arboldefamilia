@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Renaissance Family Tree</title>
+
+  <!-- GoJS Library -->
+  <script src="https://unpkg.com/gojs@3.0/release/go.js"></script>
+
+  <!-- Google Fonts: Cinzel (elegant Renaissance) + Crimson Text (parchment feel) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #2c1e12 url('https://images.unsplash.com/photo-1557672172-298e090bd0f1?ixlib=rb-4.0.3&q=85&fm=jpg&crop=entropy&cs=srgb&w=1920') center fixed;
+      background-size: cover;
+      font-family: 'Crimson Text', serif;
+      color: #d4af37;
+    }
+    #myDiagramDiv {
+      width: 100vw;
+      height: 100vh;
+      background: transparent;
+    }
+    .panel {
+      background: rgba(20,12,8,0.95);
+      border: 3px double #d4af37;
+      border-radius: 12px;
+      padding: 20px;
+      color: #f4e4bc;
+    }
+    .panel h2 {
+      font-family: 'Cinzel', serif;
+      margin-top: 0;
+      color: #d4af37;
+      text-align: center;
+    }
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .gallery img {
+      width: 100%;
+      border: 2px solid #8b6914;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .gallery img:hover { transform: scale(1.1); }
+  </style>
+</head>
+<body>
+  <div id="myDiagramDiv"></div>
+
+  <script>
+    function init() {
+      const $ = go.GraphObject.make;
+
+      const myDiagram = new go.Diagram("myDiagramDiv", {
+        "undoManager.isEnabled": true,
+        "click": () => myDiagram.currentTool.doCancel(), // close panel on background click
+        layout: $(go.TreeLayout, {
+          angle: 90,
+          layerSpacing: 100,
+          nodeSpacing: 40,
+          alignment: go.TreeAlignment.Bus
+        })
+      });
+
+      // Node template - circular portraits with gold frame
+      myDiagram.nodeTemplate =
+        $(go.Node, "Auto",
+          { selectable: true },
+          new go.Binding("position", "pos", go.Point.parse).makeTwoWay(go.Point.stringify),
+          $(go.Shape, "Circle",
+            { fill: "#8b6914", stroke: "#d4af37", strokeWidth: 6, width: 120, height: 120 }),
+          $(go.Picture,
+            { width: 100, height: 100, margin: 10 },
+            new go.Binding("source", "img")),
+          $(go.TextBlock,
+            { margin: new go.Margin(130, 0, 0, 0), font: "bold 16px Cinzel, serif", stroke: "#d4af37" },
+            new go.Binding("text", "name")),
+          {
+            click: (e, node) => showInfoPanel(node.part.data)
+          }
+        );
+
+      // Link template - curved golden lines
+      myDiagram.linkTemplate =
+        $(go.Link,
+          { routing: go.Routing.Orthogonal, corner: 20, curviness: 20 },
+          $(go.Shape, { stroke: "#d4af37", strokeWidth: 4 })
+        );
+
+      // ---- FAMILY DATA (edit this!) ----
+      myDiagram.model = new go.TreeModel([
+        // Grandparents Set 1
+        { key: 1, name: "Lord Alaric & Lady Isabella", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" },
+        { key: 2, name: "Duke Roderick & Duchess Eleanor", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80", parent: 1 },
+
+        // Grandparents Set 2
+        { key: 3, name: "Baron Geoffrey & Baroness Margaret", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80" },
+        { key: 4, name: "Countess Beatrice & Count Lorenzo", img: "https://images.unsplash.com/photo-1580489940927-4777d56d8c4f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80", parent: 3 },
+
+        // 8 Children (married across the two families)
+        { key: 10, name: "Sir Edward", img: "https://randomuser.me/api/portraits/men/32.jpg", parent: 2 },
+        { key: 11, name: "Lady Catherine", img: "https://randomuser.me/api/portraits/women/44.jpg", parent: 4 },
+        { key: 12, name: "Sir Thomas", img: "https://randomuser.me/api/portraits/men/65.jpg", parent: 2 },
+        { key: 13, name: "Lady Beatrice", img: "https://randomuser.me/api/portraits/women/68.jpg", parent: 4 },
+        { key: 14, name: "Lord Henry", img: "https://randomuser.me/api/portraits/men/86.jpg", parent: 2 },
+        { key: 15, name: "Lady Amelia", img: "https://randomuser.me/api/portraits/women/22.jpg", parent: 4 },
+        { key: 16, name: "Sir William", img: "https://randomuser.me/api/portraits/men/45.jpg", parent: 2 },
+        { key: 17, name: "Lady Sophia", img: "https://randomuser.me/api/portraits/women/65.jpg", parent: 4 },
+
+        // 10 Grandchildren
+        { key: 20, name: "Young Alaric", img: "https://randomuser.me/api/portraits/men/12.jpg", parent: 10 },
+        { key: 21, name: "Isabella II", img: "https://randomuser.me/api/portraits/women/17.jpg", parent: 10 },
+        { key: 22, name: "Charles", img: "https://randomuser.me/api/portraits/men/33.jpg", parent: 11 },
+        { key: 23, name: "Eleanor", img: "https://randomuser.me/api/portraits/women/25.jpg", parent: 12 },
+        { key: 24, name: "Margaret", img: "https://randomuser.me/api/portraits/women/41.jpg", parent: 13 },
+        { key: 25, name: "Geoffrey II", img: "https://randomuser.me/api/portraits/men/55.jpg", parent: 14 },
+        { key: 26, name: "Rose", img: "https://randomuser.me/api/portraits/women/79.jpg", parent: 15 },
+        { key: 27, name: "Lionel", img: "https://randomuser.me/api/portraits/men/81.jpg", parent: 16 },
+        { key: 28, name: "Victoria", img: "https://randomuser.me/api/portraits/women/90.jpg", parent: 17 },
+        { key: 29, name: "Arthur", img: "https://randomuser.me/api/portraits/men/5.jpg", parent: 17 }
+      ]);
+
+      // ---- SIDE PANEL (bio + gallery) ----
+      const panel = document.createElement("div");
+      panel.style.position = "fixed";
+      panel.style.top = "50px";
+      panel.style.right = "20px";
+      panel.style.width = "380px";
+      panel.style.maxHeight = "90vh";
+      panel.style.overflowY = "auto";
+      panel.style.zIndex = 100;
+      panel.style.display = "none";
+      panel.className = "panel";
+      document.body.appendChild(panel);
+
+      window.showInfoPanel = function(data) {
+        panel.innerHTML = `
+          <h2>${data.name || "Unknown"}</h2>
+          <p><strong>Born:</strong> ${data.born || "Year unknown"}</p>
+          <p>${data.bio || "No biography yet. Click 'Edit' to add one."}</p>
+          <div class="gallery">
+            ${(data.gallery || ["https://via.placeholder.com/300?text=Photo+1", "https://via.placeholder.com/300?text=Photo+2", "https://via.placeholder.com/300?text=Photo+3"])
+              .map(src => `<img src="${src}" onclick="window.open(this.src)">`).join("")}
+          </div>
+          <p style="text-align:center; margin-top:15px;">
+            <small>Later: Add Cloudinary upload button here</small>
+          </p>
+        `;
+        panel.style.display = "block";
+      };
+
+      // Close panel when clicking outside
+      document.addEventListener("click", e => {
+        if (!e.target.closest(".gojs") && !e.target.closest(".panel")) {
+          panel.style.display = "none";
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", init);
+  </script>
+</body>
+</html>
